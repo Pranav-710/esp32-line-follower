@@ -1,29 +1,27 @@
-# ESP32 Five-IR Line Follower
+# ESP32 line follower
 
-Five analog IR sensors and two PWM-controlled DC motors. Uses rule-based steering, not PID or maze solving.
+A two-wheel line follower using five analog IR sensors. The idea is to determine where the line is under the sensor array and adjust the speed of the two motors accordingly.
 
-## Files
-
-- `original/arm/arm.ino`: existing line-follower code, copied from the Arduino repository without changes.
-- `sensor_test/sensor_test.ino`: new sensor calibration utility.
-- `line_follower/line_follower.ino`: new compact rule-based reference; not a hardware-verified replacement.
-
-## Hardware
+## Connections
 
 | Signal | GPIO |
 | --- | --- |
 | IR sensors (left to right) | 34, 36, 35, 39, 32 |
-| Left PWM / direction | 23, 21, 22 |
-| Right PWM / direction | 33, 26, 27 |
+| Left motor PWM, IN1, IN2 | 23, 21, 22 |
+| Right motor PWM, IN3, IN4 | 33, 26, 27 |
 
-The original threshold is 2000 ADC counts, with higher readings treated as black. Verify polarity and safe voltage (ESP32 inputs are not 5 V tolerant). Sketches use Arduino ESP32 2.x LEDC functions. Use one sketch at a time.
+## Code
 
-## Working
+- [original/arm](original/arm) — original nested if-else implementation.
+- [sensor_test](sensor_test) — sensor readings for threshold calibration.
+- [line_follower](line_follower) — shorter switch-case version, still to be tested on hardware.
 
-The sensor pattern identifies the line position. Slow the inner wheel or reverse it for sharper turns. A centered pattern drives forward. The compact variant stops on lost line, intersection or unknown pattern.
+The original threshold is 2000. A reading above the threshold is treated as black. When the line is centered, both motors move forward. For a small deviation, one motor slows down; for a sharp turn, the inner wheel reverses. The shorter version stops when it loses the line or encounters an unknown pattern or intersection.
 
 ## Testing
 
-Open the sensor test in Arduino IDE, select the correct ESP32 board and inspect readings at 115200 baud without motor power. Calibrate threshold, confirm pinout and motor direction, then test low-speed motion with an independent power cutoff. No measured performance is claimed.
+Use Arduino IDE with the ESP32 2.x core (the sketches use ledcSetup and ledcAttachPin). Upload one sketch at a time. Read the sensors at 115200 baud and adjust the threshold using black and white surfaces. Check sensor voltage is safe for 3.3 V ESP32 inputs.
 
-Original source: [Arduino](https://github.com/Pranav-710/Arduino/blob/main/arduino%20codes/arm.ino).
+Check motor direction with the wheels raised, start at low PWM and keep a motor power cutoff available. The controller is rule-based, not PID.
+
+Original code also in [Arduino](https://github.com/Pranav-710/Arduino/blob/main/arduino%20codes/arm.ino).
